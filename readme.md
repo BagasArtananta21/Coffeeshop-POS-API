@@ -132,8 +132,8 @@ All endpoints are prefixed with `/api`. Most require the `Authorization: Bearer 
 | Name | Role |
 |---|---|
 | Bagas Artananta | Backend |
-| _(name)_ | Web Frontend (React) |
-| _(name)_ | Mobile Frontend (Kotlin) |
+| David Banurea | Web Frontend (React) |
+| Beverly Ponto | Mobile Frontend (Kotlin) |
 
 ---
 
