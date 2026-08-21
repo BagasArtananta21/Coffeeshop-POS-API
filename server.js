@@ -33,7 +33,8 @@ const app = express();
 
 app.use(helmet({
     contentSecurityPolicy: false,   
-    hsts: false,                    
+    hsts: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' }                    
 }));
 app.use(cors());
 app.use(express.json());
