@@ -9,7 +9,7 @@ const stockSchema = new mongoose.Schema(
         cost_per_unit: {type: Number, required: true, min: 0},
         adjustment_type: 
             {type: String, 
-            enum: ['supply_in', 'damaged', 'expired', 'stock_opname', 'sales_deduction', 'void_return' ], 
+            enum: ['supply_in', 'damaged', 'expired', 'stock_opname', 'sales_deduction', 'void_return', 'payment_release' ], 
             required: true},
         reference_id: {type: mongoose.Schema.Types.ObjectId, ref: 'Transaction', default: null},
         recorded_by: {type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true},
