@@ -7,6 +7,7 @@ import Ingredient from "../models/Ingredient.js";
 import Stock from "../models/Stock.js";
 import Shift from "../models/Shift.js";
 import QRCode from "qrcode";
+import mongoose from "mongoose";
 
 const taxRate = 0.11;
 
@@ -118,39 +119,55 @@ export const createTransaction = async (req, res) => {
     const total_amount = subtotal_all + tax_amount;
     const isQris = payment_method === 'qris';
 
-    const transaction = await Transaction.create({
-        invoice_number,
-        cashier_id: req.user._id,
-        shift_id: shift._id,
-        payment_method,
-        subtotal: subtotal_all,
-        tax_rate: taxRate,
-        tax_amount,
-        total_amount,
-        status: isQris ? 'pending' : 'success',
+    const result = await mongoose.connection.transaction(async (session) => {
+
+        const [transaction] = await Transaction.create([{
+            invoice_number,
+            cashier_id: req.user._id,
+            shift_id: shift._id,
+            payment_method,
+            subtotal: subtotal_all,
+            tax_rate: taxRate,
+            tax_amount,
+            total_amount,
+            status: isQris ? 'pending' : 'success',
+            paid_at: isQris ? null : new Date(),
+        }], {session});
+    
+        const details = await TransactionDetail.insertMany(
+            detailDraft.map(d => ({ ...d, transaction_id: transaction._id })),
+            { session }
+        );
+    
+        for (const {ingredient, needed} of needMap.values()){
+            await Stock.create([{
+                ingredient_id: ingredient._id,
+                quantity_changed: -needed,
+                cost_per_unit: ingredient.last_cost_per_unit || 0,
+                adjustment_type: 'sales_deduction',
+                reference_id: transaction._id,
+                recorded_by: req.user._id,
+            }], {session});
+            
+            const updated = await Ingredient.updateOne(
+                {_id: ingredient._id, current_stock: {$gte: needed}},
+                {$inc: {current_stock: -needed}},
+                {session}
+            )
+            if (updated.matchedCount === 0){
+                const err = new Error(`Stok ${ingredient.ingredient_name} tidak cukup`);
+                err.statusCode = 400;
+                throw err;
+            }
+        }
+    
+        if (!isQris){
+            await Shift.updateOne({ _id: shift._id }, { $inc: { total_cash_sales: total_amount } }, {session});
+        }
+
+        return { transaction, details };
     });
-
-    const details = await TransactionDetail.insertMany(
-        detailDraft.map(d => ({ ...d, transaction_id: transaction._id}))
-    );
-
-    for (const {ingredient, needed} of needMap.values()){
-        await Stock.create({
-            ingredient_id: ingredient._id,
-            quantity_changed: -needed,
-            cost_per_unit: ingredient.last_cost_per_unit || 0,
-            adjustment_type: 'sales_deduction',
-            reference_id: transaction._id,
-            recorded_by: req.user._id,
-        });
-        await Ingredient.updateOne({_id: ingredient._id}, {$inc: {current_stock: -needed} })
-    }
-
-    if (!isQris){
-        await Shift.updateOne({ _id: shift._id }, { $inc: { total_cash_sales: total_amount } });
-    }
-
-    res.json({ message: 'Transaksi berhasil dicatat', data: { transaction, details } });
+    res.json({ message: 'Transaksi berhasil dicatat', data: result });
 }
 
 
