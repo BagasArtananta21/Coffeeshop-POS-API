@@ -289,9 +289,11 @@ export const getTransactionQris = async (req, res) => {
         return res.status(400).json({ message: 'Transaksi ini bukan pembayaran QRIS' });
     }
 
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const payUrl = `${baseUrl}/pay/${transaction._id}`;      
-    const qr_image = await QRCode.toDataURL(payUrl, { width: 400, margin: 1 });
+    const payment = await Payment.findOne({ transaction_id: transaction._id });
+    if (!payment?.qr_string) {
+        return res.status(404).json({ message: 'QR untuk transaksi ini tidak tersedia' });
+    }
+    const qr_image = await QRCode.toDataURL(payment.qr_string, { width: 400, margin: 1 });
 
     res.json({
         message: 'QRIS berhasil dibuat',
@@ -299,8 +301,9 @@ export const getTransactionQris = async (req, res) => {
             invoice_number: transaction.invoice_number,
             total_amount: transaction.total_amount,
             status: transaction.status,
-            pay_url: payUrl,
+            pay_url: payment.qr_url,
             qr_image,
+            expires_at: payment.expires_at,
         },
     });
 };

@@ -27,7 +27,6 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import staffReportRouter from './routes/staffReportRoutes.js';
 import transactionDetailReportRoutes from './routes/transactionDetailReportRoutes.js';
 import mobileProductRoutes from "./routes/mobile/productRoutes.js";
-import paymentRoutes from "./routes/paymentRoutes.js";
 
 const app = express();
 
@@ -62,7 +61,6 @@ app.use('/api/users', userManageRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/staff-reports', staffReportRouter);
 app.use('/api/transaction-reports', transactionDetailReportRoutes);
-app.use('/pay', paymentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
