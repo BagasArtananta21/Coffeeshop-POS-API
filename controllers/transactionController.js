@@ -9,8 +9,8 @@ import Shift from "../models/Shift.js";
 import Payment from "../models/Payment.js";
 import QRCode from "qrcode";
 import mongoose from "mongoose";
-import { chargeQris, cancelPayment } from "../services/midtransService.js";
-import { releaseOrder } from "../services/paymentService.js";
+import { chargeQris, cancelPayment, getPaymentStatus } from "../services/midtransService.js";
+import { applyMidtransStatus, releaseOrder } from "../services/paymentService.js";
 
 const taxRate = 0.11;
 
@@ -306,4 +306,15 @@ export const getTransactionQris = async (req, res) => {
             expires_at: payment.expires_at,
         },
     });
+};
+
+export const syncPayment = async (req, res) => {
+    const payment = await Payment.findOne({ transaction_id: req.params.id });
+    if (!payment) return res.status(404).json({ message: 'Pembayaran untuk transaksi ini tidak ditemukan' });
+
+    const data = await getPaymentStatus(payment.order_id);
+    await applyMidtransStatus(data);
+
+    const transaction = await Transaction.findById(req.params.id);
+    res.json({ message: 'Status pembayaran diperbarui', data: transaction })
 };

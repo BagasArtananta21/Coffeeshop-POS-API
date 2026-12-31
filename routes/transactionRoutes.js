@@ -4,7 +4,8 @@ import {
     getTransactions,
     getTransactionById,
     voidTransaction,
-    getTransactionQris
+    getTransactionQris,
+    syncPayment
 } from '../controllers/transactionController.js';
 import {protect, authorize} from '../middleware/auth.js';
 
@@ -15,5 +16,6 @@ router.route('/').post(createTransaction).get(getTransactions);
 router.route('/:id').get(getTransactionById);
 router.route('/:id/void').patch(voidTransaction);
 router.route('/:id/qris').get(getTransactionQris);
+router.route('/:id/payment/sync').post(syncPayment);
 
 export default router;
