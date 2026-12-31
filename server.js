@@ -28,6 +28,7 @@ import staffReportRouter from './routes/staffReportRoutes.js';
 import transactionDetailReportRoutes from './routes/transactionDetailReportRoutes.js';
 import mobileProductRoutes from "./routes/mobile/productRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import { startPaymentExpiryJob } from './services/paymentExpiryJob.js';
 
 const app = express();
 
@@ -74,4 +75,5 @@ connectDB().then(() => {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT} (Listening on all interfaces)`);
   });
+  startPaymentExpiryJob();
 });

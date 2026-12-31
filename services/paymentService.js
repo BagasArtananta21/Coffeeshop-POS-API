@@ -13,7 +13,14 @@ export const releaseOrder = (transactionId, { orderStatus, paymentStatus }) => {
             { session, returnDocument: 'after' }
         );
 
-        if (!order) return null;
+        if (!order) {
+            await Payment.updateOne(
+                { transaction_id: transactionId, status: 'pending' },
+                { $set: { status: paymentStatus } },
+                { session }
+            );
+            return null;
+        }
 
         const entries = await Stock.find(
             { reference_id: transactionId, adjustment_type: 'sales_deduction' }

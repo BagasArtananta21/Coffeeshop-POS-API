@@ -173,6 +173,7 @@ export const createTransaction = async (req, res) => {
                 transaction_id: transaction._id,
                 order_id: invoice_number,
                 gross_amount: total_amount,
+                expires_at: new Date(Date.now() + 15 * 60 * 1000),
             }], {session});
         }
 
