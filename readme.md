@@ -1,4 +1,4 @@
-# ☕ Coffeeshop POS — Backend API
+# Coffeeshop POS — Backend API
 
 REST API backend for a **coffeeshop Point of Sale (POS)** system, built with **Node.js, Express, and MongoDB**. It handles authentication, recipe-based inventory management, cashier transactions with automatic stock deduction, simulated QRIS payments, and a reporting & dashboard suite for admins.
 
@@ -6,7 +6,7 @@ Final Semester Project — Platform-Based Programming.
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 - **Authentication & Authorization** — JWT, two roles (`admin` & `cashier`) with strict access separation.
 - **Inventory Management** — raw ingredients, suppliers, and a stock ledger (supply-in, stock-out, opname/stock-take).
@@ -18,7 +18,7 @@ Final Semester Project — Platform-Based Programming.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Category | Technology |
 |---|---|
@@ -49,7 +49,7 @@ Backend/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Prerequisites
 - Node.js v18+
@@ -58,7 +58,7 @@ Backend/
 ### 2. Clone & install
 ```bash
 git clone https://github.com/BagasArtananta21/BackendPOSPBP.git
-cd BackendPOSPBP
+cd Coffeeshop-POS-API
 npm install
 ```
 
@@ -132,8 +132,8 @@ All endpoints are prefixed with `/api`. Most require the `Authorization: Bearer 
 | Name | Role |
 |---|---|
 | Bagas Artananta | Backend |
-| _(name)_ | Web Frontend (React) |
-| _(name)_ | Mobile Frontend (Kotlin) |
+| David Banurea | Web Frontend (React) |
+| Beverly Ponto | Mobile Frontend (Kotlin) |
 
 ---
 
