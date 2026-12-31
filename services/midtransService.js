@@ -23,6 +23,7 @@ const midtransRequest = async (method, path, body) => {
     if (!isExpired && (!response.ok || code >= 400)) {
         const err = new Error(`Midtrans: ${data.status_message || 'request gagal'}`);
         err.statusCode = 502;
+        err.midtransCode = code;
         throw err;
     }
     return data;

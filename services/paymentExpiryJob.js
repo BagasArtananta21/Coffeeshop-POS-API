@@ -1,6 +1,6 @@
 import Payment from "../models/Payment.js";
 import { getPaymentStatus } from "./midtransService.js";
-import { applyMidtransStatus } from "./paymentService.js";
+import { applyMidtransStatus, releaseOrder } from "./paymentService.js";
 
 const checkExpiredPayments = async () => {
     const payments = await Payment.find({
@@ -14,6 +14,10 @@ const checkExpiredPayments = async () => {
             await applyMidtransStatus(data);
         } catch (err) {
             console.error(`Gagal cek ${payment.order_id}:`, err.message);
+            if (err.midtransCode === 404) {
+                await releaseOrder(payment.transaction_id, { orderStatus: 'failed', paymentStatus: 'deny'})
+                .catch(e => console.error(`Gagal melepas ${payment.order_id}:`, e.message));
+            }
         }
     }
 };
