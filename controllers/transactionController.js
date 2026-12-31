@@ -6,8 +6,11 @@ import Modifier from "../models/Modifier.js";
 import Ingredient from "../models/Ingredient.js";
 import Stock from "../models/Stock.js";
 import Shift from "../models/Shift.js";
+import Payment from "../models/Payment.js";
 import QRCode from "qrcode";
 import mongoose from "mongoose";
+import { chargeQris, cancelPayment } from "../services/midtransService.js";
+import { releaseOrder } from "../services/paymentService.js";
 
 const taxRate = 0.11;
 
@@ -165,8 +168,39 @@ export const createTransaction = async (req, res) => {
             await Shift.updateOne({ _id: shift._id }, { $inc: { total_cash_sales: total_amount } }, {session});
         }
 
+        if (isQris){
+            await Payment.create([{
+                transaction_id: transaction._id,
+                order_id: invoice_number,
+                gross_amount: total_amount,
+            }], {session});
+        }
+
         return { transaction, details };
     });
+
+    if (isQris){
+        try{
+            const charge = await chargeQris({ order_id: invoice_number, gross_amount: total_amount });
+            const qrAction = charge.actions.find(a => a.name === 'generate-qr-code');
+    
+            await Payment.updateOne(
+                { order_id: invoice_number },
+                { $set: {
+                    midtrans_transaction_id: charge.transaction_id,
+                    qr_string: charge.qr_string,
+                    qr_url: qrAction?.url,
+                    expires_at: new Date(`${charge.expiry_time.replace(' ', 'T')}+07:00`),
+                }}
+            );
+        } catch (err) {
+            console.error(err);
+            await cancelPayment(invoice_number).catch(() => {});
+            await releaseOrder(result.transaction._id, { orderStatus: 'failed', paymentStatus: 'deny' });
+            return res.status(502).json({message: 'Gagal membuat QRIS. Coba lagi'});
+        }
+    }
+
     res.json({ message: 'Transaksi berhasil dicatat', data: result });
 }
 
